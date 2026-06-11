@@ -1,0 +1,831 @@
+/* ============================================================
+ *  🎊 幸运抽奖系统 - 样式表
+ *  主题: 红金喜庆风格（深红背景 + 金色点缀）
+ *  适配: 桌面端 + 移动端响应式
+ * ============================================================ */
+
+/* ============================================================
+ *  全局重置 & CSS 变量
+ *  定义颜色主题、圆角、阴影等统一变量
+ * ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --red: #E60000;          /* 中国红 - 主色 */
+    --red-dark: #B30000;     /* 暗红 - 渐变用 */
+    --red-glow: #FF1A1A;     /* 亮红 - 高光 */
+    --gold: #ffd700;         /* 金色 - 点缀色 */
+    --gold-light: #ffe88a;   /* 浅金 - 文字高亮 */
+    --gold-dark: #c99500;    /* 暗金 - 按钮渐变 */
+    --bg-dark: #1a0a0a;      /* 深色背景 */
+    --bg-card: #2d1215;      /* 卡片背景 */
+    --text: #f0e6d3;         /* 主要文字色 - 暖白 */
+    --text-dim: #b89470;     /* 次要文字色 - 浅金褐 */
+    --text-on-red: #1a0505;  /* 红色底上的文字 */
+    --text-on-red-dim: rgba(26,5,5,0.6); /* 红色底上辅助文字 */
+    --success: #4caf50;      /* 成功色（已中奖） */
+    --danger: #f44336;       /* 危险色（删除/重置） */
+    --radius: 12px;          /* 通用圆角 */
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);  /* 卡片阴影 */
+}
+
+/* 基础 HTML/BODY 样式 */
+html { font-size: 16px; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #2d0f0f 0%, #1a0a0a 70%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;   /* 防止水平滚动 */
+}
+
+/* ============================================================
+ *  顶部导航栏
+ *  固定在顶部，红金渐变背景
+ * ============================================================
+header {
+    background: linear-gradient(135deg, var(--red-dark), var(--red));
+    padding: 0 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--gold);
+}
+.header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+}
+.logo { font-size: 1.5rem; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.year-input {
+    width: 70px;
+    padding: 4px 8px;
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.2);
+    color: var(--gold);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: all .2s;
+}
+.year-input:focus { border-color: var(--gold); background: rgba(0,0,0,0.4); }
+.year-input::placeholder { color: rgba(255,215,0,0.4); }
+nav { display: flex; gap: 4px; }
+
+/* 导航按钮 - 默认透明，选中变金色 */
+.nav-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all .2s;
+    white-space: nowrap;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.15); }
+.nav-btn.active {
+    background: var(--gold);
+    color: var(--red-dark);
+    font-weight: 700;
+}
+
+/* ============================================================
+ *  页面主体布局
+ *  最大宽度 1200px，居中显示
+ * ============================================================ */
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+.tab-content { display: none; }       /* Tab 页面默认隐藏 */
+.tab-content.active { display: block; } /* 激活的 Tab 显示 */
+
+/* ============================================================
+ *  通用卡片样式
+ *  用于设置区域、结果区域
+ * ============================================================ */
+.setup-section, .results-section {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,215,0,0.15);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+}
+.setup-section h2 {
+    color: var(--gold);
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+}
+
+/* ============================================================
+ *  文件上传区域
+ *  虚线边框，hover 时变为金色
+ * ============================================================ */
+.upload-area {
+    border: 2px dashed rgba(255,215,0,0.3);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .3s;
+    background: rgba(255,215,0,0.03);
+}
+.upload-area:hover {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.08);
+}
+.upload-icon { font-size: 48px; margin-bottom: 12px; }
+.upload-area p { margin-bottom: 8px; }
+.hint { color: var(--text-dim); font-size: .85rem; }
+
+/* ============================================================
+ *  按钮统一样式
+ *  三种类型: primary(金色) / secondary(灰色) / danger(红色)
+ * ============================================================ */
+.btn-primary, .btn-secondary, .btn-danger {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all .2s;
+    font-weight: 600;
+}
+/* 主按钮 - 金色渐变 */
+.btn-primary {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #1a0a0a;
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+}
+.btn-primary:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+/* 次要按钮 - 半透明白 */
+.btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: var(--text);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.2); }
+/* 危险按钮 - 红色 */
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+.btn-danger:hover { background: #d32f2f; }
+
+/* ============================================================
+ *  表单输入框样式
+ *  深色背景，聚焦时边框变金色
+ * ============================================================ */
+.form-group { display: flex; gap: 10px; margin-bottom: 8px; }
+.form-group input, input[type="text"], input[type="password"], input[type="number"] {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    background: rgba(0,0,0,0.3);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border .2s;
+}
+input:focus { border-color: var(--gold); }
+
+/* ============================================================
+ *  登录框
+ *  居中布局，最大宽度 400px
+ * ============================================================ */
+.login-box {
+    max-width: 400px;
+    margin: 40px auto;
+    text-align: center;
+}
+.login-box h2 { margin-bottom: 20px; }
+.login-box .form-group { justify-content: center; }
+.login-box .form-group input { max-width: 200px; }
+
+/* ============================================================
+ *  奖品配置表格
+ *  使用 CSS Grid 布局，4 列可编辑输入框
+ * ============================================================ */
+#prizeConfig { margin-bottom: 12px; }
+.prize-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 120px 120px 40px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+}
+/* 表头行 - 浅色文字 */
+.prize-row.header-row {
+    background: transparent;
+    color: var(--text-dim);
+    font-size: .9rem;
+    padding: 4px 12px;
+}
+.prize-row input { width: 100%; padding: 8px 10px; }
+.prize-row .remove-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 4px;
+}
+/* 奖品摘要信息 */
+.prize-summary {
+    margin: 12px 0;
+    padding: 12px;
+    background: rgba(255,215,0,0.08);
+    border-radius: 8px;
+    color: var(--gold-light);
+    font-size: .95rem;
+}
+
+/* ============================================================
+ *  抽奖页 - 统计栏
+ *  显示总人数 / 已中奖 / 剩余
+ * ============================================================ */
+.draw-header { margin-bottom: 24px; }
+.stats-bar {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.stat-item {
+    background: linear-gradient(145deg, #D40000, #E60000);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: var(--radius);
+    padding: 16px 28px;
+    text-align: center;
+    min-width: 140px;
+    box-shadow: 0 4px 16px rgba(230,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.stat-label { display: block; font-size: .85rem; color: var(--text-on-red-dim); margin-bottom: 4px; letter-spacing: 0.5px; }
+.stat-number { display: block; font-size: 2rem; font-weight: 800; color: var(--text-on-red); }
+.stat-number.won { color: #4caf50; }      /* 已中奖 - 绿色 */
+.stat-number.remaining { color: #ff9800; } /* 剩余 - 橙色 */
+
+/* ============================================================
+ *  抽奖页 - 子 Tab 导航
+ *  在统计栏下方，"抽奖"和"名单浏览"两个子 Tab
+ * ============================================================ */
+.draw-subnav {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+    margin-top: 16px;
+    background: rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,215,0,0.08);
+    border-radius: 10px;
+    padding: 4px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.subnav-btn {
+    flex: 1;
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all .2s;
+}
+.subnav-btn:hover { color: var(--text); }
+.subnav-btn.active {
+    background: var(--gold);
+    color: var(--red-dark);
+    box-shadow: 0 2px 8px rgba(255,215,0,0.3);
+}
+.draw-subtab { display: none; }
+.draw-subtab.active { display: block; }
+
+/* ============================================================
+ *  抽奖页 - 参与者浏览
+ *  分页展示所有参与者（每页 4 人），带头像/编号/姓名
+ *  支持随机重排功能
+ * ============================================================ */
+.participant-browser {
+    padding: 4px 0;
+}
+.browser-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.browser-header h3 {
+    color: var(--gold);
+    font-size: 1.1rem;
+}
+.browser-tools {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.browser-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+    min-height: 420px;
+}
+.browser-person-placeholder {
+    visibility: hidden;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 16px 22px;
+}
+.browser-person {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,215,0,0.1);
+    border-radius: 10px;
+    padding: 16px 22px;
+    transition: all .2s;
+}
+.browser-person:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,215,0,0.3);
+}
+.browser-person .browser-avatar {
+    width: 170px; height: 170px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 4px solid rgba(255,215,0,0.2);
+}
+.browser-person .browser-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.browser-person .browser-info { line-height: 1.8; }
+.browser-person .browser-name { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+.browser-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+.browser-nav .page-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,215,0,0.2);
+    color: var(--text);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .95rem;
+    transition: all .2s;
+}
+.browser-nav .page-btn:hover { background: rgba(255,215,0,0.15); }
+.browser-nav .page-btn:disabled { opacity: .3; cursor: not-allowed; }
+.browser-nav .page-info { color: var(--text-dim); font-size: .9rem; min-width: 80px; text-align: center; }
+.btn-shuffle {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: .9rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all .2s;
+    background: rgba(255,215,0,0.12);
+    color: var(--gold-light);
+    border: 1px solid rgba(255,215,0,0.25);
+}
+.btn-shuffle:hover {
+    background: rgba(255,215,0,0.2);
+    transform: translateY(-1px);
+}
+.btn-play {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: .9rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all .2s;
+    background: rgba(76,175,80,0.15);
+    color: #81c784;
+    border: 1px solid rgba(76,175,80,0.3);
+}
+.btn-play:hover {
+    background: rgba(76,175,80,0.25);
+    transform: translateY(-1px);
+}
+.btn-play.playing {
+    background: rgba(255,152,0,0.15);
+    color: #ffb74d;
+    border: 1px solid rgba(255,152,0,0.3);
+}
+.btn-play.playing:hover {
+    background: rgba(255,152,0,0.25);
+}
+.browser-empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-dim);
+}
+
+/* ============================================================
+ *  抽奖页 - 奖项卡片
+ *  自适应网格布局，每个奖项一张卡片
+ * ============================================================ */
+.prize-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+.prize-card {
+    background: linear-gradient(145deg, #CC1111, #E60000 60%, #D40000);
+    border: 2px solid rgba(255,215,0,0.25);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    transition: all .3s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(230,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+/* 卡片顶部金色装饰条 */
+.prize-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+}
+.prize-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(255,215,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06); }
+.prize-card.completed { opacity: .55; }
+.prize-card.completed::before { background: #888; }  /* 已抽完 - 灰色条 */
+
+.prize-icon { font-size: 2.5rem; margin-bottom: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+.prize-name { font-size: 1.4rem; font-weight: 700; color: var(--text-on-red); margin-bottom: 4px; }
+.prize-level { color: var(--text-on-red-dim); font-size: .85rem; margin-bottom: 12px; }
+
+/* 进度条 */
+.prize-progress { margin-bottom: 12px; }
+.prize-progress .progress-text { font-size: .9rem; color: var(--text-on-red-dim); margin-bottom: 6px; }
+.progress-bar {
+    height: 6px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c99500, #ffd700);
+    border-radius: 3px;
+    transition: width .5s;  /* 进度变化动画 */
+}
+
+/* 抽奖按钮 */
+.prize-card .btn-draw {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: rgba(26,5,5,0.85);
+    color: #ffd700;
+    border: 2px solid #ffd700;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 8px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.prize-card .btn-draw:hover:not(:disabled) {
+    transform: scale(1.03);
+    box-shadow: 0 4px 20px rgba(255,215,0,0.3);
+}
+.prize-card .btn-draw:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.prize-card .btn-draw.done { background: rgba(50,50,50,0.7); border-color: #888; color: #aaa; }
+
+/* 空状态提示 */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+    font-size: 1.2rem;
+}
+
+/* ============================================================
+ *  抽奖弹窗 (Modal)
+ *  全屏遮罩，内容居中
+ * ============================================================ */
+.modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);  /* 半透明黑色遮罩 */
+}
+.modal-body {
+    position: relative;
+    z-index: 1;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* ============================================================
+ *  抽奖滚动动画
+ *  Slot Machine 效果，名字快速滚动后定格
+ * ============================================================ */
+.drawing-phase { text-align: center; padding: 40px; }
+.drawing-phase h2 {
+    font-size: 1.8rem;
+    color: var(--gold);
+    margin-bottom: 30px;
+    animation: pulse 1s ease-in-out infinite;  /* 闪烁效果 */
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .6; }
+}
+
+.slot-grid {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+/* 滚动卡片 */
+.slot-card {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,215,0,0.2);
+    border-radius: var(--radius);
+    padding: 36px 28px;
+    min-width: 300px;
+    text-align: center;
+    transition: all .3s;
+}
+.slot-card .slot-avatar {
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 70px;
+    border: 3px solid rgba(255,215,0,0.3);
+}
+.slot-card .slot-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.slot-card .slot-name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    transition: all .2s;
+    min-height: 1.5em;
+}
+.slot-card.spinning .slot-name { color: var(--gold-light); }
+/* 中奖揭晓动画 */
+.slot-card.winner-card {
+    border-color: var(--gold);
+    background: linear-gradient(145deg, rgba(200,20,20,0.2), rgba(200,20,20,0.1));
+    animation: winnerPop .5s ease-out;
+}
+.slot-card.winner-card .slot-name { color: var(--gold); font-size: 1.8rem; }
+@keyframes winnerPop {
+    0% { transform: scale(.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.spinning-text { font-size: 2rem; font-weight: 800; }
+
+/* ============================================================
+ *  中奖结果展示
+ *  金色标题 + 中奖者卡片（头像/编号/姓名）
+ * ============================================================ */
+.result-state { text-align: center; padding: 40px; }
+/* 渐变金色大字 */
+.congrats-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+.congrats-subtitle {
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 30px;
+}
+
+/* 中奖者网格 */
+.winners-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+.winner-card-result {
+    background: linear-gradient(145deg, rgba(200,20,20,0.15), rgba(200,20,20,0.08));
+    border: 2px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 40px 50px;
+    text-align: center;
+    min-width: 340px;
+    animation: winnerPop .5s ease-out;  /* 弹入动画 */
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+/* 头像 - 圆形，金色边框 */
+.winner-avatar {
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border: 6px solid var(--gold);
+}
+.winner-avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* 无头像时的默认样式 */
+.default-avatar {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+.winner-name-result { font-size: 2.4rem; font-weight: 700; color: var(--gold); }
+
+/* 确认按钮 */
+.confirm-btn {
+    padding: 14px 48px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #1a0a0a;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .2s;
+}
+.confirm-btn:hover { transform: scale(1.05); }
+
+/* ============================================================
+ *  结果页
+ *  按奖项分组显示中奖者，含头像缩略图
+ * ============================================================ */
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.results-group {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,215,0,0.15);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.results-group h3 {
+    color: var(--gold);
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,215,0,0.1);
+}
+.results-winners {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+/* 每个人条目 */
+.result-person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.05);
+    padding: 12px 22px;
+    border-radius: 10px;
+}
+.result-person .mini-avatar {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.result-person .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.result-person .mini-default {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    color: white;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+.result-person .person-name { font-weight: 600; font-size: 1.25rem; }
+
+/* 未中奖人员样式 */
+.non-winners-section { margin-top: 24px; }
+.non-winners-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.non-winner-item {
+    background: rgba(255,255,255,0.03);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: .9rem;
+    color: var(--text-dim);
+}
+
+/* ============================================================
+ *  响应式设计
+ *  屏幕宽度 ≤ 768px 时适配手机/平板
+ * ============================================================ */
+@media (max-width: 768px) {
+    .header-inner { flex-wrap: wrap; height: auto; padding: 12px 0; }
+    .logo { width: 100%; text-align: center; margin-bottom: 8px; font-size: 1.2rem; }
+    nav { width: 100%; justify-content: center; }
+    .nav-btn { font-size: .85rem; padding: 6px 12px; }
+    main { padding: 16px; }
+    .prize-cards { grid-template-columns: 1fr; }    /* 卡片变单列 */
+    .prize-row { grid-template-columns: 60px 1fr 80px 80px 36px; font-size: .85rem; }
+    .stat-item { min-width: 100px; padding: 12px 16px; }
+    .stat-number { font-size: 1.5rem; }
+    .winner-card-result { min-width: 140px; padding: 16px 20px; }
+    .congrats-title { font-size: 1.8rem; }
+    .modal-body { max-width: 98vw; }
+}
+
+/* ============================================================
+ *  自定义滚动条（Webkit 浏览器）
+ * ============================================================ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,215,0,0.4); }
+
+/* ============================================================
+ *  Toast 消息通知
+ *  右上角弹出，3 秒后自动消失
+ *  三种类型: success(绿) / error(红) / info(蓝)
+ * ============================================================ */
+.toast {
+    position: fixed;
+    top: 80px;
+    right: 24px;
+    padding: 14px 24px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    z-index: 2000;
+    animation: slideIn .3s ease-out;  /* 滑入动画 */
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.success { background: #2e7d32; }
+.toast.error { background: #c62828; }
+.toast.info { background: #1565c0; }
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}

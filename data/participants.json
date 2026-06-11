@@ -1,0 +1,52 @@
+[
+  {
+    "id": "1",
+    "name": "Angel",
+    "hasAvatar": false
+  },
+  {
+    "id": "2",
+    "name": "Cici",
+    "hasAvatar": false
+  },
+  {
+    "id": "3",
+    "name": "Lily",
+    "hasAvatar": false
+  },
+  {
+    "id": "4",
+    "name": "Lydia",
+    "hasAvatar": false
+  },
+  {
+    "id": "5",
+    "name": "James",
+    "hasAvatar": false
+  },
+  {
+    "id": "6",
+    "name": "Isaac",
+    "hasAvatar": false
+  },
+  {
+    "id": "7",
+    "name": "David",
+    "hasAvatar": false
+  },
+  {
+    "id": "8",
+    "name": "Zora",
+    "hasAvatar": true
+  },
+  {
+    "id": "9",
+    "name": "Sidney",
+    "hasAvatar": false
+  },
+  {
+    "id": "10",
+    "name": "Jacob",
+    "hasAvatar": false
+  }
+]

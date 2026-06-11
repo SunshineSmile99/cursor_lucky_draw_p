@@ -1,0 +1,32 @@
+{
+  "name": "lucky-draw",
+  "version": "1.0.0",
+  "description": "🎊 公司幸运抽奖系统",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:mac": "npx pkg server.js --targets node18-macos-x64 --output LuckyDraw-Mac",
+    "build:win": "npx pkg server.js --targets node18-win-x64 --output LuckyDraw-Win.exe",
+    "build:linux": "npx pkg server.js --targets node18-linux-x64 --output LuckyDraw-Linux"
+  },
+  "keywords": [
+    "lucky-draw",
+    "raffle",
+    "抽奖"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "multer": "^1.4.5-lts.1",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.34.5",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}

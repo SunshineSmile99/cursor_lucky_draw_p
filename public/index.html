@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎊 幸运抽奖</title>
+    <!-- 引入样式表 -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="app">
+    <!-- ============================================================
+         顶部导航栏
+         红金主题背景，包含三个功能 Tab：
+           ⚙️ 系统设置  - 上传名单/头像/配置奖品
+           🎰 开始抽奖  - 选择奖项进行抽奖
+           🏆 中奖名单  - 查看结果和导出
+         ============================================================ -->
+    <header>
+        <div class="header-inner">
+            <h1 class="logo">🎊 幸运抽奖 <input type="text" id="yearInput" class="year-input" placeholder="2026" maxlength="4"></h1>
+            <nav>
+                <button class="nav-btn" data-tab="setup" onclick="switchTab('setup')">⚙️ 系统设置</button>
+                <button class="nav-btn active" data-tab="draw" onclick="switchTab('draw')">🎰 开始抽奖</button>
+                <button class="nav-btn" data-tab="results" onclick="switchTab('results')">🏆 中奖名单</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ============================================================
+             设置页
+             包含三个步骤：
+               Step 1 - 上传 Excel 人员名单
+               Step 2 - 上传头像图片（文件名需与姓名匹配）
+               Step 3 - 配置奖项（等级/名称/人数/批次）
+             以及管理操作（重置/改密码）
+             ============================================================ -->
+        <section id="tab-setup" class="tab-content">
+            <!-- 管理员登录 -->
+            <div id="setupLogin" class="setup-section">
+                <div class="login-box">
+                    <h2>🔒 管理员验证</h2>
+                    <div class="form-group">
+                        <!-- 按 Enter 键自动触发登录 -->
+                        <input type="password" id="loginPassword"
+                               placeholder="请输入管理密码"
+                               onkeydown="if(event.key==='Enter')adminLogin()">
+                        <button class="btn-primary" onclick="adminLogin()">验证</button>
+                    </div>
+                    <p class="hint">默认密码: admin123</p>
+                </div>
+            </div>
+
+            <!-- 设置面板（登录后显示） -->
+            <div id="setupPanel" class="setup-panel" style="display:none">
+
+                <!-- Step 1: 上传 Excel 名单 -->
+                <div class="setup-section">
+                    <h2>📋 第一步：上传人员名单</h2>
+                    <div class="upload-area" id="rosterUploadArea">
+                        <div class="upload-icon">📄</div>
+                        <p>点击或拖拽 Excel 文件到此处</p>
+                        <p class="hint">支持 .xlsx / .xls / .csv，第一列为姓名或编号</p>
+                        <input type="file" id="rosterInput"
+                               accept=".xlsx,.xls,.csv" style="display:none"
+                               onchange="uploadRoster(this)">
+                        <button class="btn-primary"
+                                onclick="document.getElementById('rosterInput').click()">选择文件</button>
+                    </div>
+                    <div id="rosterPreview"></div>
+                </div>
+
+                <!-- Step 2: 上传头像 -->
+                <div class="setup-section">
+                    <h2>🖼️ 第二步：上传头像</h2>
+                    <div class="upload-area" id="avatarUploadArea">
+                        <div class="upload-icon">🖼️</div>
+                        <p>选择图片文件（文件名需与人员姓名一致）</p>
+                        <p class="hint">支持 .jpg / .png / .gif，系统会自动压缩</p>
+                        <input type="file" id="avatarInput"
+                               accept=".jpg,.jpeg,.png,.gif" multiple style="display:none"
+                               onchange="uploadAvatars(this)">
+                        <button class="btn-primary"
+                                onclick="document.getElementById('avatarInput').click()">选择图片</button>
+                    </div>
+                    <div id="avatarPreview"></div>
+                    <!-- 无头像人员提示 -->
+                    <div id="noAvatarList"></div>
+                </div>
+
+                <!-- Step 3: 奖品配置 -->
+                <div class="setup-section">
+                    <h2>🏆 第三步：奖品设置</h2>
+                    <div id="prizeConfig">
+                        <!-- 表头 -->
+                        <div class="prize-row header-row">
+                            <span>奖项等级</span>
+                            <span>奖项名称</span>
+                            <span>中奖人数</span>
+                            <span>分几批抽完</span>
+                            <span></span>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" onclick="addPrizeRow()">＋ 添加奖项</button>
+                    <!-- 摘要信息：显示每个奖项的分配情况 -->
+                    <div id="prizeSummary" class="prize-summary"></div>
+                    <button class="btn-primary" onclick="savePrizes()"
+                            id="savePrizesBtn" style="display:none">💾 保存配置</button>
+                </div>
+
+                <!-- 管理操作 -->
+                <div class="setup-section admin-section">
+                    <h2>🔧 管理操作</h2>
+                    <button class="btn-danger" onclick="resetAll()">🗑️ 重置所有数据</button>
+                    <button class="btn-secondary" onclick="showChangePassword()">🔑 修改密码</button>
+                    <!-- 修改密码表单 -->
+                    <div id="changePasswordForm" style="display:none;margin-top:10px">
+                        <input type="password" id="oldPwd" placeholder="原密码">
+                        <input type="password" id="newPwd" placeholder="新密码（至少4位）">
+                        <button class="btn-primary" onclick="changePassword()">确认修改</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             抽奖页
+             拆分为两个子 Tab：
+               1. 🎰 抽奖 - 奖项卡片 + 抽取按钮
+               2. 👥 名单浏览 - 分页展示所有参与者 + 随机重排
+             ============================================================ -->
+        <section id="tab-draw" class="tab-content active">
+            <div class="draw-header">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">参与总人数</span>
+                        <span class="stat-number" id="statTotal">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">已中奖</span>
+                        <span class="stat-number won" id="statWon">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">剩余</span>
+                        <span class="stat-number remaining" id="statRemaining">0</span>
+                    </div>
+                </div>
+                <!-- 子 Tab 导航 -->
+                <div class="draw-subnav">
+                    <button class="subnav-btn active" data-subtab="draw-main" onclick="switchDrawSubtab('draw-main')">🎰 抽奖</button>
+                    <button class="subnav-btn" data-subtab="draw-list" onclick="switchDrawSubtab('draw-list')">👥 名单浏览 / 🔀 随机重排</button>
+                </div>
+            </div>
+
+            <!-- 子 Tab: 抽奖 -->
+            <div id="sub-draw-main" class="draw-subtab active">
+                <div id="prizeCards" class="prize-cards">
+                    <div class="empty-state">
+                        <p>🎯 请先在"系统设置"中上传名单并配置奖品</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 子 Tab: 名单浏览 -->
+            <div id="sub-draw-list" class="draw-subtab">
+                <div class="participant-browser">
+                    <div class="browser-header">
+                        <h3>👥 参与者名单</h3>
+                        <div class="browser-tools">
+                            <span style="color:var(--text-dim);font-size:.9rem" id="browserTotal">0 人</span>
+                            <button class="btn-play" id="btnAutoPlay" onclick="toggleBrowserAutoPlay()">▶ 自动循环抽奖名单</button>
+                            <button class="btn-shuffle" onclick="shuffleParticipants()">🔀 随机重排</button>
+                        </div>
+                    </div>
+                    <div id="browserGrid" class="browser-grid">
+                        <div class="browser-empty">暂无参与者，请先上传名单</div>
+                    </div>
+                    <div class="browser-nav">
+                        <button class="page-btn" id="prevPage" onclick="changePage(-1)">‹ 上一页</button>
+                        <span class="page-info" id="pageInfo">1/1</span>
+                        <button class="page-btn" id="nextPage" onclick="changePage(1)">下一页 ›</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             结果页
+             显示各奖项中奖人员、未中奖人员
+             支持导出 CSV 文件
+             ============================================================ -->
+        <section id="tab-results" class="tab-content">
+            <div class="results-header">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">总人数</span>
+                        <span class="stat-number" id="resTotal">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">中奖人数</span>
+                        <span class="stat-number won" id="resWon">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">未中奖</span>
+                        <span class="stat-number" id="resNotWon">0</span>
+                    </div>
+                </div>
+                <button class="btn-secondary" onclick="exportCSV()">📥 导出 CSV</button>
+            </div>
+            <!-- 中奖结果内容 -->
+            <div id="resultsContent"></div>
+        </section>
+    </main>
+
+    <!-- ============================================================
+         抽奖动画弹窗
+         点击"抽取"按钮后弹出，包含：
+           Phase 1: 名字滚动动画（slot machine 效果）
+           Phase 2: 中奖结果展示（头像 + 编号 + 姓名）
+         弹窗背景半透明遮罩，点击遮罩可关闭
+         ============================================================ -->
+    <div id="drawModal" class="modal" style="display:none">
+        <div class="modal-overlay" onclick="closeDrawModal()"></div>
+        <div class="modal-body" id="drawAnimationContainer">
+            <!-- 由 JavaScript 动态渲染 -->
+        </div>
+    </div>
+</div>
+
+<!-- 引入主逻辑脚本 -->
+<script src="/js/app.js"></script>
+</body>
+</html>
